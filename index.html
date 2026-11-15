@@ -85,29 +85,47 @@
 
     </div>
 
+    <!-- رسالة عشوائية خاصة من طه مع الصورة -->
+    <div id="taha-popup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: center; z-index: 1000; font-family: 'Cairo', sans-serif; direction: rtl; padding: 16px;">
+        <div style="background: #fff0f3; border: 2px solid #ffb3c1; padding: 20px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 100%; max-width: 340px; text-align: right; position: relative;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-weight: bold; color: #d81159; font-size: 15px;">💌 رسالة الجوكر:</span>
+                <button onclick="document.getElementById('taha-popup').style.display='none'" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #888; padding: 0; line-height: 1;">&times;</button>
+            </div>
+
+            <!-- حاوية الصورة (تختفي تلقائياً إذا ما كان أكو صورة) -->
+            <div id="taha-image-container" style="margin-bottom: 14px; border-radius: 16px; overflow: hidden; border: 2px solid #ffc2d1; box-shadow: 0 4px 10px rgba(216, 17, 89, 0.1);">
+                <img id="taha-popup-image" src="photo.png" alt="صورة خاصة" onerror="document.getElementById('taha-image-container').style.display='none'" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+            </div>
+
+            <p id="taha-message-text" style="margin: 0; color: #444; font-size: 14px; line-height: 1.6; min-height: 50px;">
+                جاري تحميل الرسالة...
+            </p>
+        </div>
+    </div>
+
     <script>
         // العناصر الافتراضية الأساسية
         const defaultItems = [
-            { id: '1', text: ' وجبتج 🥗', checked: false },
+            { id: '1', text: 'وجبتج 🥗', checked: false },
             { id: '2', text: 'النظارة 👓', checked: false },
             { id: '3', text: 'المحفظة 👛', checked: false },
             { id: '4', text: 'المفاتيح 🔑', checked: false },
             { id: '5', text: 'الموبايل 📱', checked: false },
             { id: '6', text: 'الشاحنة 🔋', checked: false },
-
         ];
 
-        // نظام دمج ذكي: يحافظ على الأشياء اللي ضفتها بايدك وما يخليها تنمَسح
+        // نظام دمج ذكي يحافظ على العناصر المضافة يدوياً
         let savedItems = JSON.parse(localStorage.getItem('rooya_checklist_v3')) || [];
         
         let items = [];
         if (savedItems.length === 0) {
             items = defaultItems;
         } else {
-            // دمج العناصر القديمة مع أي عناصر جديدة أضيفت بالافتراضي
             items = savedItems;
             defaultItems.forEach(defItem => {
-                if (!items.some(i => i.text === defItem.text)) {
+                if (!items.some(i => i.text.trim() === defItem.text.trim())) {
                     items.push(defItem);
                 }
             });
@@ -121,12 +139,10 @@
         const progressPercentage = document.getElementById('progress-percentage');
         const resetBtn = document.getElementById('reset-btn');
 
-        // حفظ العناصر في الذاكرة
         function saveItems() {
             localStorage.setItem('rooya_checklist_v3', JSON.stringify(items));
         }
 
-        // رسم العناصر بالواجهة
         function render() {
             itemsContainer.innerHTML = '';
 
@@ -150,8 +166,8 @@
                     <label class="flex items-center gap-3.5 cursor-pointer flex-1 select-none">
                         <input 
                             type="checkbox" 
-                            data-id="${item.id}"
-                            ${item.checked ? 'checked' : ''}
+                            data-id="${item.id}" 
+                            ${item.checked ? 'checked' : ''} 
                             class="w-5 h-5 accent-rose-500 rounded cursor-pointer transition"
                         >
                         <span class="text-sm sm:text-base font-medium ${item.checked ? 'line-through text-gray-400' : 'text-gray-700'}">
@@ -169,7 +185,6 @@
                 itemsContainer.appendChild(itemElement);
             });
 
-            // تحديث شريط التقدم
             const total = items.length;
             const percentage = total > 0 ? Math.round((completedCount / total) * 100) : 0;
             
@@ -189,7 +204,6 @@
             return text.replace(/[&<>"']/g, function(m) { return map[m]; });
         }
 
-        // تفاعل الصح (Checkbox) وحذف العنصر
         itemsContainer.addEventListener('change', (e) => {
             if (e.target.type === 'checkbox') {
                 const id = e.target.getAttribute('data-id');
@@ -212,7 +226,6 @@
             }
         });
 
-        // إضافة غرض جديد يدوي
         addForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const text = newItemInput.value.trim();
@@ -230,7 +243,6 @@
             render();
         });
 
-        // زر إعادة التعيين (يرجع الصحوك تنشال بس العناصر اليدوية تبقى موجودة)
         resetBtn.addEventListener('click', () => {
             items.forEach(item => item.checked = false);
             saveItems();
@@ -238,28 +250,18 @@
         });
 
         render();
-    </script>
 
-    <!-- رسالة عشوائية خاصة من طه -->
-    <div id="taha-popup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); display: flex; justify-content: center; align-items: center; z-index: 1000; font-family: 'Cairo', sans-serif; direction: rtl;">
-        <div style="background: #fff0f3; border: 2px solid #ffb3c1; padding: 20px 25px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); width: 90%; max-width: 320px; text-align: right; position: relative;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <span style="font-weight: bold; color: #d81159; font-size: 15px;">💌 رسالة الجوكر:</span>
-                <button onclick="document.getElementById('taha-popup').style.display='none'" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #888; padding: 0;">&times;</button>
-            </div>
-            <p id="taha-message-text" style="margin: 0; color: #555; font-size: 14px; line-height: 1.6; min-height: 60px;">
-                جاري تحميل الرسالة...
-            </p>
-        </div>
-    </div>
-
-    <script>
-        const tahaMessages = [
-            "بالتوفيق حبيبتي شكرا على كل شي و كلش الحمد لله على الزياره أحبج🥰ر",
+        // الرسائل العشوائية (تقدر تغير اسم الصورة لكل رسالة إذا حبيت تعدد الصور)
+        const tahaData = [
+            { text: "بالتوفيق حبيبتي شكرا على كل شي و كلش الحمد لله على الزياره أحبج🥰ر", image: "photo.png" },
+          
         ];
 
-        const randomIndex = Math.floor(Math.random() * tahaMessages.length);
-        document.getElementById('taha-message-text').innerText = tahaMessages[randomIndex];
+        const randomIndex = Math.floor(Math.random() * tahaData.length);
+        const selected = tahaData[randomIndex];
+        
+        document.getElementById('taha-message-text').innerText = selected.text;
+        document.getElementById('taha-popup-image').src = selected.image;
     </script>
 
 </body>
